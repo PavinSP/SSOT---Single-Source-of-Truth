@@ -28,7 +28,7 @@ TARGET_SYSTEMS = {
 }
 
 EMPLOYEE_PHONE_NUMBERS = {
-    "Michael Schmidt": "+491623828298",
+    "Michael Schmidt": "+1234567890",
     "Sarah Weber": "+1234567891",
     "John Miller": "+1234567892",
     "Anna Keller": "+1234567893",

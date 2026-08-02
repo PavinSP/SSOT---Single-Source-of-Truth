@@ -122,18 +122,6 @@ python main.py
 - **Assigned-person match rate** — was the right owner identified?
 - **Related IFC-object match rate** — was the extraction linked to the correct BIM element?
 - **Per-category accuracy breakdown** (Schedule, Cost, Quality, Task, Responsibility, Decision, Open Point)
-
-## 🙌 Team & Acknowledgments
-
-Built in under 6 hours by:
-
-**Prethebha Muthukumaran**, Pavin Sumathi Palanichamy, Anshita Ramayanam, Lavanya Nagaraj, Shehariyar Firdous Shaikh, Mada Sai Surya — together with our civil engineering teammates.
-
-Special thanks to:
-- **Prof. Christian Hofmann** — for the challenge statement and construction-domain guidance throughout the build
-- **Prof. Dr. Ivan Yamshchikov** — for organizing ConStructAI and bridging AI with civil engineering
-- **Riedel Bau Firmengruppe, open.bydata, Julius Berger International GmbH** — for the real-world challenges that shaped this space
-
 ---
 
 *Prototype built for hackathon demonstration purposes — model confidence thresholds, entity lists, and target-system mappings are configured in `config.py` and intended to be adapted per project.*

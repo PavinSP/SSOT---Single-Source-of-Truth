@@ -75,6 +75,31 @@ const RESPONSE_SCHEMA = {
 const MODELS = ["gemini-flash-latest", "gemini-3.8-flash", "gemini-3.6-flash"];
 let activeModel = null;
 
+// Turn an API error into something a demo audience can act on. The free tier
+// allows only ~20 requests per day per project, and that quota is shared by
+// every key in the project — so a second key does not reset it.
+function friendlyError(status, detail) {
+  let message = "";
+  try {
+    message = JSON.parse(detail)?.error?.message || "";
+  } catch {
+    message = detail.slice(0, 160);
+  }
+
+  if (status === 429) {
+    const retry = message.match(/retry in ([\d.]+)s/i);
+    return retry
+      ? `Gemini free-tier quota reached (about 20 requests/day per project). Retry in ~${Math.ceil(Number(retry[1]))}s.`
+      : "Gemini free-tier quota reached (about 20 requests/day per project). It resets daily.";
+  }
+  if (status === 400 && /api key not valid/i.test(message)) {
+    return "That API key was rejected. Check it at aistudio.google.com/apikey.";
+  }
+  if (status === 403) return "This API key is not authorised for the Gemini API.";
+  if (status === 404) return `Model unavailable to this key. ${message.slice(0, 120)}`;
+  return `${status}: ${message.slice(0, 160)}`;
+}
+
 // ------------------------------------------------------------------ gemini --
 async function callGemini(apiKey, text, employees, ifcObjects) {
   const prompt =
@@ -94,6 +119,7 @@ async function callGemini(apiKey, text, employees, ifcObjects) {
 
   const order = activeModel ? [activeModel, ...MODELS.filter((m) => m !== activeModel)] : MODELS;
   let lastError = null;
+  let lastStatus = 0;
 
   for (const model of order) {
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -121,19 +147,22 @@ async function callGemini(apiKey, text, employees, ifcObjects) {
       }
 
       const detail = await res.text().catch(() => "");
-      lastError = new Error(`${res.status}: ${detail.slice(0, 200)}`);
+      lastError = new Error(friendlyError(res.status, detail));
 
-      // 503/429 usually clear on their own; back off and try the same model.
-      if ((res.status === 503 || res.status === 429) && attempt < 2) {
+      lastStatus = res.status;
+
+      // 503 clears on its own; retry the same model. A 429 is a daily cap, so
+      // retrying in-page just burns time — fall through to the rules instead.
+      if (res.status === 503 && attempt < 2) {
         await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
         continue;
       }
       break;
     }
 
-    // Move to the next model only when this one is unavailable to the key.
-    const msg = String(lastError?.message || "");
-    if (!/404|503|429|not found|unavailable/i.test(msg)) break;
+    // Another model only helps when this one is unavailable to the key; a
+    // quota or auth failure would repeat identically on every model.
+    if (![404, 503].includes(lastStatus)) break;
   }
 
   throw lastError || new Error("Gemini call failed.");

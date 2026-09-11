@@ -376,6 +376,17 @@ $("#group-mode").addEventListener("click", (e) => {
   if (btn) { GROUP_MODE = btn.dataset.mode; render(); }
 });
 
+// sample buttons
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-sample]");
+  if (!btn) return;
+  const sample = SAMPLES[btn.dataset.sample];
+  if (!sample) return;
+  $("#text-input").value = sample.text;
+  $("#text-input").scrollIntoView({ behavior: "smooth", block: "center" });
+  toast(`${sample.label} loaded`, "Click Analyze text to run the pipeline.");
+});
+
 // item actions
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-act]");

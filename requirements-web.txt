@@ -1,0 +1,9 @@
+# Web app dependencies (deployment). The local ML stack in requirements.txt
+# is intentionally excluded: torch + transformers exceed free-tier memory,
+# and Gemini handles classification via API instead.
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.9
+PyPDF2>=3.0.0
+google-genai>=1.0.0
+twilio>=9.0.0

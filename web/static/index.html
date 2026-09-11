@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSOT — Single Source of Truth</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">SSOT</div>
+      <h1>Single Source of Truth</h1>
+      <p>From informal communication to verified project information</p>
+    </div>
+
+    <nav id="nav">
+      <button class="nav-item active" data-screen="dashboard"><span class="n">1</span> Project Dashboard</button>
+      <button class="nav-item" data-screen="input"><span class="n">2</span> Input &amp; Ingest</button>
+      <button class="nav-item" data-screen="results"><span class="n">3</span> AI Extraction Results <em class="badge" id="badge-results">0</em></button>
+      <button class="nav-item" data-screen="queue"><span class="n">4</span> Verification Queue <em class="badge warn" id="badge-queue">0</em></button>
+      <button class="nav-item" data-screen="lists"><span class="n">5</span> Categorized Lists <em class="badge ok" id="badge-lists">0</em></button>
+    </nav>
+
+    <div class="side-foot">
+      <div class="status-row">
+        <span class="dot" id="ml-dot"></span>
+        <div>
+          <strong id="ml-label">Rule-based</strong>
+          <small id="ml-sub">Keyword matching active</small>
+        </div>
+      </div>
+      <button class="btn ghost sm danger" id="btn-reset">Reset workspace</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h2 id="screen-title">Project Dashboard</h2>
+        <p id="screen-sub">High-level overview of communication flowing into project systems.</p>
+      </div>
+      <div class="project-chip" id="project-chip">No project loaded</div>
+    </header>
+
+    <div class="scroll" id="scroll">
+      <!-- 1 DASHBOARD -->
+      <section class="screen" id="screen-dashboard">
+        <div class="metrics" id="metrics"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Category Breakdown</h3>
+            <div id="cat-breakdown" class="cat-bars"></div>
+          </div>
+          <div class="card">
+            <h3>Recent Activity</h3>
+            <ul class="feed" id="feed"></ul>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Employee Directory</h3>
+            <div id="emp-list" class="chips"></div>
+          </div>
+          <div class="card">
+            <h3>IFC / BIM Elements</h3>
+            <div id="ifc-list" class="chips"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2 INPUT -->
+      <section class="screen hidden" id="screen-input">
+        <div class="card">
+          <h3>Paste project communication</h3>
+          <p class="muted">Emails, chat messages, or meeting notes. Each sentence is classified, then held for review.</p>
+          <textarea id="text-input" rows="7" placeholder="e.g. The facade delivery for W-15 has slipped by 3 working days. Sarah Weber must arrange access with the supplier. Anna Keller confirmed the claim will add roughly €1,200."></textarea>
+          <div class="row">
+            <button class="btn primary" id="btn-analyze">Analyze text</button>
+            <span class="muted sm" id="analyze-note"></span>
+          </div>
+          <div class="samples">
+            <span class="muted sm">Try an example:</span>
+            <button class="btn ghost sm" data-sample="chat">Messy site chat</button>
+            <button class="btn ghost sm" data-sample="email">Formal email</button>
+          </div>
+          <p class="muted sm sample-hint">
+            The <b>messy site chat</b> is the interesting one: lowercase, first
+            names only, shorthand figures, and no category keywords. Look for
+            first names resolved against the employee directory, <b>W-18</b> and
+            <b>WIN-11</b> linked to BIM objects, “3.5k over” read as a cost, and
+            the unowned roof detail raised as an Open Point. Load the project
+            context below first so names and BIM IDs can be matched.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Upload a document</h3>
+            <p class="muted">.txt, .pdf, or .json — text is extracted, then run through the pipeline.</p>
+            <label class="drop" id="drop-doc">
+              <input type="file" id="file-doc" accept=".txt,.pdf,.json" hidden>
+              <strong>Choose a file</strong><small>or drag it here</small>
+            </label>
+            <div class="note" id="doc-note"></div>
+          </div>
+          <div class="card">
+            <h3>Project context</h3>
+            <p class="muted">Load the employee directory and BIM objects used for entity linking.</p>
+            <button class="btn" id="btn-demo">Load hackathon context</button>
+            <label class="drop sm" id="drop-ifc">
+              <input type="file" id="file-ifc" accept=".ifc" hidden>
+              <strong>Upload an .ifc model</strong><small>parses walls, doors, windows, spaces</small>
+            </label>
+            <div class="note" id="ifc-note"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Batch ingest the dataset</h3>
+          <p class="muted">Run the pipeline across the provided hackathon documents in one pass.</p>
+          <div class="row">
+            <label class="muted sm">Documents: <input type="number" id="ingest-limit" value="8" min="1" max="65"></label>
+            <button class="btn primary" id="btn-ingest">Run batch ingest</button>
+            <span class="muted sm" id="ingest-note"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 RESULTS -->
+      <section class="screen hidden" id="screen-results">
+        <div class="card toolbar">
+          <div class="filters" id="result-filters"></div>
+          <span class="muted sm" id="results-count"></span>
+        </div>
+        <div id="results-body"></div>
+      </section>
+
+      <!-- 4 QUEUE -->
+      <section class="screen hidden" id="screen-queue">
+        <div class="card toolbar">
+          <div>
+            <strong id="queue-count">0 items awaiting review</strong>
+            <p class="muted sm">Nothing reaches a system of record until a human approves it.</p>
+          </div>
+          <button class="btn primary" id="btn-approve-all">Approve all</button>
+        </div>
+        <div id="queue-body"></div>
+      </section>
+
+      <!-- 5 LISTS -->
+      <section class="screen hidden" id="screen-lists">
+        <div class="card toolbar">
+          <div class="seg" id="group-mode">
+            <button class="active" data-mode="category">By category</button>
+            <button data-mode="owner">By assigned person</button>
+          </div>
+          <span class="muted sm" id="lists-count"></span>
+        </div>
+        <div id="lists-body"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
